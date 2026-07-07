@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El puente del pluscuamperfecto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#242B22;
+    --paper:#EEEBDF;
+    --paper-2:#E4E0D0;
+    --card:#FAF8F1;
+    --before:#3E4C7A;
+    --before-light:#DEE3F0;
+    --when:#B8792E;
+    --when-light:#F3E4CC;
+    --ok:#2F7A63;
+    --ok-light:#DEEEE7;
+    --bad:#AD4A38;
+    --bad-light:#F3DFD9;
+    --line:#CFCABA;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px 80px;}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;margin:0;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--before);
+  }
+  header{padding:56px 0 12px;}
+  header h1{font-size:38px;line-height:1.15;margin:10px 0 14px;}
+  header p.lead{font-size:16px;max-width:56ch;color:#4A4636;}
+
+  .bridge{margin:28px 0 8px;}
+  .bridge-track{position:relative;height:64px;}
+  .bridge-line{position:absolute;left:0;right:0;top:38px;height:2px;background:var(--line);}
+  .bridge-pier{
+    position:absolute;top:0;width:64px;height:64px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:center;
+    border:1.5px solid var(--line);background:var(--card);color:#8A8672;
+    transition:all .3s ease;
+  }
+  .bridge-pier.done{border-color:var(--ok);background:var(--ok-light);color:var(--ok);}
+  .bridge-pier span{display:block;font-size:10px;line-height:1.3;}
+
+  .name-row{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    margin:18px 0 6px;padding:14px 16px;background:var(--card);
+    border:1px solid var(--line);border-radius:10px;
+  }
+  .name-row label{font-size:13px;color:#5B5744;white-space:nowrap;}
+  .name-row input{
+    flex:1;min-width:180px;border:1px solid var(--line);border-radius:6px;
+    padding:8px 10px;font-family:'Inter',sans-serif;font-size:14px;background:#fff;
+  }
+
+  section.module{margin-top:56px;}
+  .module-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+  .module-head h2{font-size:22px;}
+  .module-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8A8672;
+  }
+  .module-desc{color:#4A4636;font-size:15px;margin:6px 0 22px;max-width:60ch;}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;margin-bottom:16px;
+  }
+  table.forms{width:100%;border-collapse:collapse;font-size:14px;}
+  table.forms th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-weight:500;
+    font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#8A8672;
+    border-bottom:1px solid var(--line);padding:6px 8px;
+  }
+  table.forms td{padding:7px 8px;border-bottom:1px solid #EDEADC;}
+  table.forms tr:last-child td{border-bottom:none;}
+  .pt-col{color:var(--when);}
+  .es-col{color:var(--before);}
+
+  .note{
+    font-size:13.5px;background:var(--when-light);border-left:3px solid var(--when);
+    padding:10px 14px;border-radius:0;margin-top:14px;color:#5A431C;
+  }
+
+  .item{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+    padding:14px 0;border-bottom:1px solid #EDEADC;
+  }
+  .item:last-child{border-bottom:none;}
+  .item-num{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8A8672;min-width:20px;
+  }
+  .item-prompt{font-size:15px;flex:1;min-width:220px;}
+  .item-prompt b{font-weight:600;color:var(--before);}
+  .item input[type=text]{
+    border:1px solid var(--line);border-radius:6px;padding:7px 10px;
+    font-size:14px;font-family:'Inter',sans-serif;width:220px;background:#fff;
+  }
+  .item input.correct{border-color:var(--ok);background:var(--ok-light);}
+  .item input.wrong{border-color:var(--bad);background:var(--bad-light);}
+  .feedback{font-size:13px;font-family:'IBM Plex Mono',monospace;min-width:100%;margin-top:2px;}
+  .feedback.ok{color:var(--ok);}
+  .feedback.bad{color:var(--bad);}
+
+  .choice-item{padding:14px 0;border-bottom:1px solid #EDEADC;}
+  .choice-item:last-child{border-bottom:none;}
+  .choice-sentence{font-size:15px;margin-bottom:10px;}
+  .choice-sentence b{color:var(--before);}
+  .choice-opts{display:flex;flex-direction:column;gap:6px;}
+  .choice-opts label{
+    display:flex;align-items:center;gap:8px;font-size:14px;
+    padding:7px 10px;border:1px solid var(--line);border-radius:6px;
+    cursor:pointer;background:#fff;
+  }
+  .choice-opts label:hover{border-color:var(--before);}
+  .choice-opts label.sel-correct{border-color:var(--ok);background:var(--ok-light);}
+  .choice-opts label.sel-wrong{border-color:var(--bad);background:var(--bad-light);}
+  .choice-opts input{margin:0;}
+
+  button.btn{
+    font-family:'Inter',sans-serif;font-size:14px;font-weight:500;
+    padding:10px 18px;border-radius:7px;border:1px solid var(--ink);
+    background:var(--ink);color:var(--paper);cursor:pointer;
+  }
+  button.btn:hover{opacity:.88;}
+  button.btn.secondary{background:transparent;color:var(--ink);}
+  button.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  .check-row{margin-top:16px;display:flex;align-items:center;gap:14px;}
+  .score-pill{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;color:#5B5744;
+  }
+
+  textarea{
+    width:100%;min-height:130px;border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;font-family:'Inter',sans-serif;font-size:15px;
+    resize:vertical;background:#fff;
+  }
+  .wordcount{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8A8672;margin-top:6px;}
+
+  .summary{
+    margin-top:60px;padding:26px 24px;background:var(--before);color:#EDEFF7;
+    border-radius:14px;
+  }
+  .summary h2{color:#fff;font-size:22px;}
+  .summary .totals{
+    display:flex;gap:22px;flex-wrap:wrap;margin:18px 0 20px;
+  }
+  .summary .totals div{font-family:'IBM Plex Mono',monospace;}
+  .summary .totals .big{font-size:26px;font-family:'Fraunces',serif;}
+  .summary .totals .lab{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#C7CDE3;}
+  .summary button.btn{background:#fff;color:var(--before);border-color:#fff;}
+  .summary p.hint{font-size:13px;color:#C7CDE3;margin-top:12px;}
+
+  footer{margin-top:40px;text-align:center;font-size:12px;color:#8A8672;}
+
+  @media(max-width:600px){
+    header h1{font-size:30px;}
+    .item input[type=text]{width:100%;}
+    .bridge-pier{width:52px;height:52px;font-size:10px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Español · pretérito pluscuamperfecto</div>
+    <h1>El puente del pluscuamperfecto</h1>
+    <p class="lead">Cuando llegué, tú <b>ya habías empezado</b>. Ese "antes de otro pasado" es el pluscuamperfecto: un puente entre dos momentos. Practica su formación, su uso frente al indefinido y al imperfecto, y su parentesco con el portugués.</p>
+
+    <div class="bridge">
+      <div class="bridge-track">
+        <div class="bridge-line"></div>
+        <div class="bridge-pier" id="pier-1" style="left:2%;"><span>1<br>Formas</span></div>
+        <div class="bridge-pier" id="pier-2" style="left:27%;"><span>2<br>Contraste</span></div>
+        <div class="bridge-pier" id="pier-3" style="left:52%;"><span>3<br>Puente PT-ES</span></div>
+        <div class="bridge-pier" id="pier-4" style="left:77%;"><span>4<br>Tu texto</span></div>
+      </div>
+    </div>
+
+    <div class="name-row">
+      <label for="studentName">Tu nombre:</label>
+      <input type="text" id="studentName" placeholder="Escribe tu nombre para enviar los resultados">
+    </div>
+  </header>
+
+  <section class="module" id="mod-explicacion">
+    <div class="module-head"><h2>Cómo se forma</h2></div>
+    <p class="module-desc">Auxiliar <b>haber</b> en pretérito imperfecto + participio del verbo principal. Se usa para una acción anterior a otro momento del pasado.</p>
+    <div class="card">
+      <table class="forms">
+        <tr><th>Sujeto</th><th>Haber (imperfecto)</th><th>+ participio</th></tr>
+        <tr><td>yo</td><td>había</td><td rowspan="6" style="vertical-align:middle;">hablado&nbsp;/&nbsp;comido&nbsp;/&nbsp;vivido</td></tr>
+        <tr><td>tú</td><td>habías</td></tr>
+        <tr><td>él / ella / usted</td><td>había</td></tr>
+        <tr><td>nosotros/as</td><td>habíamos</td></tr>
+        <tr><td>vosotros/as</td><td>habíais</td></tr>
+        <tr><td>ellos/as / ustedes</td><td>habían</td></tr>
+      </table>
+      <div class="note">Participios irregulares frecuentes: hacer→<b>hecho</b>, decir→<b>dicho</b>, escribir→<b>escrito</b>, poner→<b>puesto</b>, ver→<b>visto</b>, volver→<b>vuelto</b>, abrir→<b>abierto</b>, romper→<b>roto</b>, morir→<b>muerto</b>, descubrir→<b>descubierto</b>.</div>
+    </div>
+
+    <div class="card">
+      <table class="forms">
+        <tr><th>Portugués</th><th>Español</th></tr>
+        <tr><td class="pt-col">eu tinha / havia falado</td><td class="es-col">yo había hablado</td></tr>
+        <tr><td class="pt-col">nós tínhamos comido</td><td class="es-col">nosotros habíamos comido</td></tr>
+        <tr><td class="pt-col">eles tinham saído</td><td class="es-col">ellos habían salido</td></tr>
+      </table>
+      <div class="note">Buena noticia: la estructura es casi idéntica al portugués. Cuidado con dos cosas: 1) en español solo existe <b>había</b> como auxiliar — nunca "tenía hablado" (aunque en portugués "tinha falado" sea normal). 2) "havia" en portugués equivale exactamente a "había" en español, no a "tenía".</div>
+    </div>
+  </section>
+
+  <section class="module" id="mod-conjugacion">
+    <div class="module-head"><h2>1. Conjuga</h2><span class="module-tag">10 ítems</span></div>
+    <p class="module-desc">Escribe la forma correcta del pluscuamperfecto. Los acentos no son obligatorios para que se acepte la respuesta.</p>
+    <div class="card" id="conj-list"></div>
+    <div class="check-row">
+      <button class="btn" id="conj-check">Comprobar</button>
+      <span class="score-pill" id="conj-score">0 / 10 correctas</span>
+    </div>
+  </section>
+
+  <section class="module" id="mod-contraste">
+    <div class="module-head"><h2>2. Elige el pasado correcto</h2><span class="module-tag">8 ítems</span></div>
+    <p class="module-desc">Cada frase necesita indefinido, imperfecto o pluscuamperfecto. Elige la opción que tenga sentido según el contexto.</p>
+    <div class="card" id="choice-list"></div>
+    <div class="check-row">
+      <button class="btn" id="choice-check">Comprobar</button>
+      <span class="score-pill" id="choice-score">0 / 8 correctas</span>
+    </div>
+  </section>
+
+  <section class="module" id="mod-puente">
+    <div class="module-head"><h2>3. Puente portugués → español</h2><span class="module-tag">5 ítems</span></div>
+    <p class="module-desc">Lee la frase en portugués y elige su traducción correcta en español.</p>
+    <div class="card" id="bridge-list"></div>
+    <div class="check-row">
+      <button class="btn" id="bridge-check">Comprobar</button>
+      <span class="score-pill" id="bridge-score">0 / 5 correctas</span>
+    </div>
+  </section>
+
+  <section class="module" id="mod-escritura">
+    <div class="module-head"><h2>4. Tu turno de escribir</h2><span class="module-tag">Sin autocorrección</span></div>
+    <p class="module-desc">Escribe 3-4 frases sobre algo que ya habías hecho (o que todavía no habías hecho) antes de un momento importante de tu vida. Usa el pluscuamperfecto y al menos un conector temporal: cuando, antes de que, ya, todavía no.</p>
+    <div class="card">
+      <textarea id="writing" placeholder="Antes de mudarme a España, nunca había..."></textarea>
+      <div class="wordcount" id="wordcount">0 palabras</div>
+    </div>
+  </section>
+
+  <div class="summary">
+    <h2>Enviar resultados a tu profesora</h2>
+    <div class="totals">
+      <div><div class="big" id="total-score">0 / 23</div><div class="lab">respuestas correctas</div></div>
+      <div><div class="big" id="total-pct">0%</div><div class="lab">acierto</div></div>
+    </div>
+    <button class="btn" id="send-email" disabled>Enviar por correo</button>
+    <p class="hint">Se abrirá tu programa de correo con los resultados listos para enviar a reinaclasesenlinea@gmail.com. Escribe tu nombre arriba para activar el botón.</p>
+  </div>
+
+  <footer>Basado en el enfoque pedagógico de profedeele.es · pretérito pluscuamperfecto</footer>
+</div>
+
+<script>
+const conjData = [
+  {subj:"yo", verb:"hablar", ans:"había hablado"},
+  {subj:"tú", verb:"comer", ans:"habías comido"},
+  {subj:"ella", verb:"vivir", ans:"había vivido"},
+  {subj:"nosotros", verb:"escribir", ans:"habíamos escrito"},
+  {subj:"ellos", verb:"hacer", ans:"habían hecho"},
+  {subj:"yo", verb:"poner", ans:"había puesto"},
+  {subj:"usted", verb:"ver", ans:"había visto"},
+  {subj:"ellas", verb:"volver", ans:"habían vuelto"},
+  {subj:"tú", verb:"abrir", ans:"habías abierto"},
+  {subj:"yo", verb:"decir", ans:"había dicho"},
+];
+
+const choiceData = [
+  {sentence:"Cuando llegué a casa, mi hermano ya ___ toda la pizza.", verb:"comerse",
+   opts:["se comió","se comía","se había comido"], correct:2},
+  {sentence:"Ayer ___ al cine con mis amigos.", verb:"ir (yo)",
+   opts:["fui","iba","había ido"], correct:0},
+  {sentence:"Mientras yo estudiaba, mi madre ___ en la cocina.", verb:"cocinar",
+   opts:["cocinó","cocinaba","había cocinado"], correct:1},
+  {sentence:"Antes de mudarme a España, nunca ___ sola.", verb:"vivir (yo)",
+   opts:["viví","vivía","había vivido"], correct:2},
+  {sentence:"El año pasado ___ a Portugal.", verb:"viajar (nosotros)",
+   opts:["viajamos","viajábamos","habíamos viajado"], correct:0},
+  {sentence:"Cuando era niña, ___ todos los días en el parque.", verb:"jugar (yo)",
+   opts:["jugué","jugaba","había jugado"], correct:1},
+  {sentence:"Ya ___ la película cuando llegamos al cine.", verb:"empezar",
+   opts:["empezó","empezaba","había empezado"], correct:2},
+  {sentence:"La semana pasada ella ___ el proyecto.", verb:"terminar",
+   opts:["terminó","terminaba","había terminado"], correct:0},
+];
+
+const bridgeData = [
+  {pt:"Quando cheguei, ela já tinha saído.",
+   opts:["Cuando llegué, ella ya salió.","Cuando llegué, ella ya había salido.","Cuando llegué, ella ya salía."], correct:1},
+  {pt:"Nós já tínhamos comido quando ele chegou.",
+   opts:["Nosotros ya comíamos cuando él llegó.","Nosotros ya comimos cuando él llegó.","Nosotros ya habíamos comido cuando él llegó."], correct:2},
+  {pt:"Ele nunca tinha viajado para a Espanha antes.",
+   opts:["Él nunca viajaba a España antes.","Él nunca había viajado a España antes.","Él nunca viajó a España antes."], correct:1},
+  {pt:"Eu havia estudado espanhol por dois anos quando me mudei para o Brasil.",
+   opts:["Yo había estudiado español durante dos años cuando me mudé a Brasil.","Yo estudiaba español durante dos años cuando me mudé a Brasil.","Yo estudié español durante dos años cuando me mudé a Brasil."], correct:0},
+  {pt:"Vocês já tinham terminado a lição quando o professor chegou?",
+   opts:["¿Ustedes ya terminaban la lección cuando llegó el profesor?","¿Ustedes ya habían terminado la lección cuando llegó el profesor?","¿Ustedes ya terminaron la lección cuando llegó el profesor?"], correct:1},
+];
+
+function normalize(s){
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+}
+
+const state = { conj:false, choice:false, bridge:false,
+  conjCorrect:0, choiceCorrect:0, bridgeCorrect:0,
+  conjResults:[], choiceResults:[], bridgeResults:[] };
+
+function renderConj(){
+  const box = document.getElementById("conj-list");
+  conjData.forEach((d,i)=>{
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = `
+      <div class="item-num">${i+1}</div>
+      <div class="item-prompt"><b>${d.subj}</b> / ${d.verb}</div>
+      <input type="text" id="conj-in-${i}" autocomplete="off">
+      <div class="feedback" id="conj-fb-${i}"></div>
+    `;
+    box.appendChild(row);
+  });
+}
+
+function checkConj(){
+  let correct = 0;
+  state.conjResults = [];
+  conjData.forEach((d,i)=>{
+    const input = document.getElementById(`conj-in-${i}`);
+    const fb = document.getElementById(`conj-fb-${i}`);
+    const ok = normalize(input.value) === normalize(d.ans);
+    input.classList.remove("correct","wrong");
+    input.classList.add(ok ? "correct" : "wrong");
+    fb.classList.remove("ok","bad");
+    fb.classList.add(ok ? "ok" : "bad");
+    fb.textContent = ok ? "correcto" : `correcto: ${d.ans}`;
+    if(ok) correct++;
+    state.conjResults.push({item:`${d.subj} / ${d.verb}`, ans:d.ans, given:input.value, ok});
+  });
+  state.conjCorrect = correct;
+  state.conj = true;
+  document.getElementById("conj-score").textContent = `${correct} / ${conjData.length} correctas`;
+  document.getElementById("pier-1").classList.add("done");
+  updateSummary();
+}
+
+function renderChoice(){
+  const box = document.getElementById("choice-list");
+  choiceData.forEach((d,i)=>{
+    const row = document.createElement("div");
+    row.className = "choice-item";
+    let opts = d.opts.map((o,j)=>`
+      <label id="choice-lab-${i}-${j}">
+        <input type="radio" name="choice-${i}" value="${j}">
+        ${o}
+      </label>
+    `).join("");
+    row.innerHTML = `
+      <div class="choice-sentence">${i+1}. ${d.sentence.replace("___","<b>___</b>")} <span style="color:#8A8672;font-size:12px;">(${d.verb})</span></div>
+      <div class="choice-opts">${opts}</div>
+    `;
+    box.appendChild(row);
+  });
+}
+
+function checkChoice(){
+  let correct = 0;
+  state.choiceResults = [];
+  choiceData.forEach((d,i)=>{
+    const selected = document.querySelector(`input[name="choice-${i}"]:checked`);
+    const val = selected ? parseInt(selected.value) : -1;
+    const ok = val === d.correct;
+    for(let j=0;j<d.opts.length;j++){
+      const lab = document.getElementById(`choice-lab-${i}-${j}`);
+      lab.classList.remove("sel-correct","sel-wrong");
+      if(j === d.correct) lab.classList.add("sel-correct");
+      else if(j === val) lab.classList.add("sel-wrong");
+    }
+    if(ok) correct++;
+    state.choiceResults.push({item:d.sentence, ans:d.opts[d.correct], given: val>=0 ? d.opts[val] : "(sin responder)", ok});
+  });
+  state.choiceCorrect = correct;
+  state.choice = true;
+  document.getElementById("choice-score").textContent = `${correct} / ${choiceData.length} correctas`;
+  document.getElementById("pier-2").classList.add("done");
+  updateSummary();
+}
+
+function renderBridge(){
+  const box = document.getElementById("bridge-list");
+  bridgeData.forEach((d,i)=>{
+    const row = document.createElement("div");
+    row.className = "choice-item";
+    let opts = d.opts.map((o,j)=>`
+      <label id="bridge-lab-${i}-${j}">
+        <input type="radio" name="bridge-${i}" value="${j}">
+        ${o}
+      </label>
+    `).join("");
+    row.innerHTML = `
+      <div class="choice-sentence" style="color:var(--when);">${i+1}. ${d.pt}</div>
+      <div class="choice-opts">${opts}</div>
+    `;
+    box.appendChild(row);
+  });
+}
+
+function checkBridge(){
+  let correct = 0;
+  state.bridgeResults = [];
+  bridgeData.forEach((d,i)=>{
+    const selected = document.querySelector(`input[name="bridge-${i}"]:checked`);
+    const val = selected ? parseInt(selected.value) : -1;
+    const ok = val === d.correct;
+    for(let j=0;j<d.opts.length;j++){
+      const lab = document.getElementById(`bridge-lab-${i}-${j}`);
+      lab.classList.remove("sel-correct","sel-wrong");
+      if(j === d.correct) lab.classList.add("sel-correct");
+      else if(j === val) lab.classList.add("sel-wrong");
+    }
+    if(ok) correct++;
+    state.bridgeResults.push({item:d.pt, ans:d.opts[d.correct], given: val>=0 ? d.opts[val] : "(sin responder)", ok});
+  });
+  state.bridgeCorrect = correct;
+  state.bridge = true;
+  document.getElementById("bridge-score").textContent = `${correct} / ${bridgeData.length} correctas`;
+  document.getElementById("pier-3").classList.add("done");
+  updateSummary();
+}
+
+function updateSummary(){
+  const total = conjData.length + choiceData.length + bridgeData.length;
+  const correct = state.conjCorrect + state.choiceCorrect + state.bridgeCorrect;
+  document.getElementById("total-score").textContent = `${correct} / ${total}`;
+  document.getElementById("total-pct").textContent = `${Math.round((correct/total)*100)}%`;
+  checkSendEnabled();
+}
+
+function checkSendEnabled(){
+  const name = document.getElementById("studentName").value.trim();
+  const btn = document.getElementById("send-email");
+  btn.disabled = name.length === 0;
+}
+
+document.getElementById("studentName").addEventListener("input", checkSendEnabled);
+
+document.getElementById("writing").addEventListener("input", (e)=>{
+  const words = e.target.value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById("wordcount").textContent = `${words} palabras`;
+  if(words >= 15) document.getElementById("pier-4").classList.add("done");
+  else document.getElementById("pier-4").classList.remove("done");
+});
+
+document.getElementById("conj-check").addEventListener("click", checkConj);
+document.getElementById("choice-check").addEventListener("click", checkChoice);
+document.getElementById("bridge-check").addEventListener("click", checkBridge);
+
+document.getElementById("send-email").addEventListener("click", ()=>{
+  const name = document.getElementById("studentName").value.trim() || "Estudiante";
+  const writing = document.getElementById("writing").value.trim();
+  const total = conjData.length + choiceData.length + bridgeData.length;
+  const correct = state.conjCorrect + state.choiceCorrect + state.bridgeCorrect;
+  const pct = Math.round((correct/total)*100);
+
+  let lines = [];
+  lines.push(`Resultados de ${name} - Pretérito pluscuamperfecto`);
+  lines.push(`Fecha: ${new Date().toLocaleDateString('es-ES')}`);
+  lines.push("");
+  lines.push(`PUNTUACION TOTAL: ${correct} / ${total} (${pct}%)`);
+  lines.push("");
+  lines.push(`1. Conjugacion: ${state.conjCorrect} / ${conjData.length}`);
+  state.conjResults.filter(r=>!r.ok).forEach(r=>{
+    lines.push(`   - ${r.item}: escribio "${r.given}" (correcto: ${r.ans})`);
+  });
+  lines.push("");
+  lines.push(`2. Contraste de pasados: ${state.choiceCorrect} / ${choiceData.length}`);
+  state.choiceResults.filter(r=>!r.ok).forEach(r=>{
+    lines.push(`   - ${r.item}`);
+    lines.push(`     eligio: ${r.given} | correcto: ${r.ans}`);
+  });
+  lines.push("");
+  lines.push(`3. Puente portugues-espanol: ${state.bridgeCorrect} / ${bridgeData.length}`);
+  state.bridgeResults.filter(r=>!r.ok).forEach(r=>{
+    lines.push(`   - ${r.item}`);
+    lines.push(`     eligio: ${r.given} | correcto: ${r.ans}`);
+  });
+  lines.push("");
+  lines.push("4. Texto libre del estudiante:");
+  lines.push(writing.length ? writing : "(no escribio nada)");
+
+  const subject = `Resultados pluscuamperfecto - ${name} (${pct}%)`;
+  const body = lines.join("\n");
+  const mailto = `mailto:reinaclasesenlinea@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.location.href = mailto;
+});
+
+renderConj();
+renderChoice();
+renderBridge();
+</script>
+</body>
+</html>
